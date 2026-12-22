@@ -1,0 +1,39 @@
+name: 耳机型号适配请求
+description: 提交一款可在漫步者 App 中连接的耳机
+title: "[适配] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先搜索已有请求。这里的内容会公开，请勿填写蓝牙地址、序列号、账号、设备昵称，或上传未脱敏的日志和截图。
+  - type: input
+    id: model
+    attributes:
+      label: 耳机完整型号
+      description: 按包装或漫步者 App 中的产品名填写，保留 Pro、Plus、Turbo 等后缀。
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: 耳机固件版本和漫步者 App 版本
+      description: 如果找不到版本信息，可以留空。
+  - type: input
+    id: phone
+    attributes:
+      label: 手机型号和 Android 系统版本
+  - type: textarea
+    id: capabilities
+    attributes:
+      label: 想在控制中心使用哪些功能？
+      description: 请注明漫步者 App 中实际可用的选项，例如降噪档位、环境声范围或手势种类。
+    validations:
+      required: true
+  - type: dropdown
+    id: testing
+    attributes:
+      label: 能否协助真机验证？
+      options:
+        - 可以验证只读状态
+        - 可以验证状态和控制操作
+        - 暂时无法协助测试

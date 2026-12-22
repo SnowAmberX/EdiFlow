@@ -1,0 +1,7 @@
+.codex-tmp/
+.local/
+build/
+*.jks
+*.keystore
+*.apk
+local.properties
