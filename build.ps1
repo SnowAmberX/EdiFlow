@@ -2,7 +2,8 @@
 param(
     [string]$Sdk = $env:ANDROID_HOME,
     [string]$Jdk = $env:JAVA_HOME,
-    [switch]$Test
+    [switch]$Test,
+    [switch]$Unsigned
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -40,6 +41,11 @@ try {
     Invoke-BuildStep $java @('-cp',"$tools\lib\d8.jar",'com.android.tools.r8.D8','--release','--lib',$platform,'--min-api','33','--output',"$work\dex","$work\classes.jar")
     Invoke-BuildStep "$jdkBin\jar.exe" @('uf',"$work\base.apk",'-C',"$work\dex",'classes.dex')
     Invoke-BuildStep "$tools\zipalign.exe" @('-f','4',"$work\base.apk","$work\aligned.apk")
+    if ($Unsigned) {
+        Copy-Item -LiteralPath "$work\aligned.apk" -Destination "$out\EdiFlow-unsigned.apk" -Force
+        Write-Output "APK: $out\EdiFlow-unsigned.apk"
+        return
+    }
     $store = Join-Path $PSScriptRoot '.local\debug.keystore'
     # Standard local Android debug signing only. Never use this key for distribution.
     if (!(Test-Path -LiteralPath $store)) {

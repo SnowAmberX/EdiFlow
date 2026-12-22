@@ -3,5 +3,9 @@
 build/
 *.jks
 *.keystore
+*.p12
+*.pfx
+*.pk8
+*.dpapi
 *.apk
 local.properties

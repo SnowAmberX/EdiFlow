@@ -1,0 +1,60 @@
+name: Build EdiFlow
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test and build unsigned APK
+        shell: pwsh
+        run: |
+          $sdk = $env:ANDROID_SDK_ROOT
+          if (!$sdk) { $sdk = $env:ANDROID_HOME }
+          if (!$sdk -or !(Test-Path -LiteralPath $sdk -PathType Container)) {
+            throw 'The runner does not have an Android SDK.'
+          }
+          $jdk = $env:JAVA_HOME_17_X64
+          if (!$jdk) { throw 'The runner does not have JDK 17.' }
+
+          $packages = @()
+          if (!(Test-Path -LiteralPath (Join-Path $sdk 'platforms/android-36/android.jar'))) {
+            $packages += 'platforms;android-36'
+          }
+          if (!(Test-Path -LiteralPath (Join-Path $sdk 'build-tools/36.0.0/source.properties'))) {
+            $packages += 'build-tools;36.0.0'
+          }
+          if ($packages.Count) {
+            $commandLineTools = Join-Path $sdk 'cmdline-tools'
+            $sdkManager = Join-Path $commandLineTools 'latest/bin/sdkmanager.bat'
+            if (!(Test-Path -LiteralPath $sdkManager)) {
+              $sdkManager = Get-ChildItem -LiteralPath $commandLineTools -Directory |
+                ForEach-Object { Join-Path $_.FullName 'bin/sdkmanager.bat' } |
+                Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } |
+                Select-Object -First 1
+            }
+            if (!$sdkManager) { throw 'The runner does not have sdkmanager.bat.' }
+            $env:JAVA_HOME = $jdk
+            & $sdkManager "--sdk_root=$sdk" --install @packages
+            if ($LASTEXITCODE -ne 0) { throw "sdkmanager exited with $LASTEXITCODE" }
+          }
+
+          ./build.ps1 -Sdk $sdk -Jdk $jdk -Test -Unsigned
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: EdiFlow-unsigned
+          path: build/EdiFlow-unsigned.apk
+          if-no-files-found: error
+          retention-days: 7
