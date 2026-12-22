@@ -1,8 +1,10 @@
 # EdiFlow · 漫流
 
-**给漫步者耳机用的 Android 控制中心快捷组件。** 把「耳机」放到手电筒、蓝牙这些快捷按钮旁边。听歌时想开降噪，或是过马路前想听清环境声，下拉控制中心，点一下就能打开调节面板。
+**专为 OriginOS 控制中心设计的漫步者耳机快捷组件。** 把「耳机」放到手电筒、蓝牙这些快捷按钮旁边。下拉控制中心，点一下就能看电量、调降噪、切换环境声。
 
-![EdiFlow 使用示意图。左侧是控制中心的耳机快捷按钮，右侧是 FitBuds Turbo 面板，显示左右耳及充电盒电量、降噪档位、音质、场景和操控设置。](docs/images/control-center.png)
+[**下载正式版 APK**](https://github.com/SnowAmberX/EdiFlow/releases/latest/download/EdiFlow.apk) · [发布说明与校验值](https://github.com/SnowAmberX/EdiFlow/releases/latest)
+
+![EdiFlow 使用示意图。左侧是 OriginOS 控制中心的耳机快捷按钮，右侧是 FitBuds Turbo 面板，显示左右耳及充电盒电量、降噪档位、音质、场景和操控设置。](docs/images/control-center.png)
 
 *图中电量为示例值。快捷按钮的外观与排列由手机系统决定。*
 
@@ -13,7 +15,7 @@
 | 项目 | 当前状态 |
 | --- | --- |
 | 耳机 | **EDIFIER FitBuds Turbo** |
-| 系统 | Android 13 及以上，系统需允许添加第三方快捷按钮 |
+| 系统 | 仅支持 **OriginOS**，需底层 API 33 及以上且允许添加第三方快捷按钮 |
 | 真机验证 | iQOO 12 国行版 · OriginOS 7 |
 | 权限 | 仅请求「附近的设备」中的蓝牙连接权限，无需 Root、Shizuku、定位、悬浮窗或联网 |
 
@@ -21,10 +23,12 @@
 
 ## 添加「耳机」按钮
 
-1. 按下方的[本地构建](#本地构建)生成并安装 APK。在系统蓝牙设置中配对耳机，确认已连接媒体音频。
+1. 下载并安装 [EdiFlow.apk](https://github.com/SnowAmberX/EdiFlow/releases/latest/download/EdiFlow.apk)。在系统蓝牙设置中配对耳机，确认已连接媒体音频。
 2. 从桌面打开 **漫流**，允许访问附近的设备，点面板底部的「添加到控制中心」并确认。
 3. 如果系统没有弹出确认窗口，下拉控制中心，点编辑按钮，在可用快捷按钮中找到「耳机」，拖到常用位置。
 4. 以后直接下拉控制中心，点「耳机」。从这里打开时会隐藏添加按钮。点面板外的空白处或按返回键即可收起。
+
+> 从 Origin-ear 或漫流的本地调试版换到正式版时，签名不同。请先卸载调试版，再安装正式版、重新授权并添加按钮。后续正式版可直接覆盖更新。
 
 ## 面板里能调什么
 
@@ -49,7 +53,7 @@ LDAC 由手机与耳机协商。点音质面板中的 LDAC 行会打开系统蓝
 
 ## 本地构建
 
-当前仓库提供源码。构建环境为 Windows、PowerShell 7、JDK 17、Android SDK Platform 36 和 Build Tools 36.0.0。设置 `JAVA_HOME` 和 `ANDROID_HOME` 后运行以下命令。
+构建环境为 Windows、PowerShell 7、JDK 17、Android SDK Platform 36 和 Build Tools 36.0.0。设置 `JAVA_HOME` 和 `ANDROID_HOME` 后运行以下命令。
 
 ```powershell
 git clone https://github.com/SnowAmberX/EdiFlow.git
@@ -59,7 +63,7 @@ Set-Location EdiFlow
 
 也可传入 `-Jdk` 和 `-Sdk` 指定安装目录。脚本运行纯 Java 测试，编译、签名并验证 [EdiFlow 的 Android 工程](app/src/main)，输出 `build/EdiFlow.apk`。应用使用原生 Android Views，无第三方运行时依赖。
 
-首次构建会在本机生成 `.local/debug.keystore`。同一台设备后续覆盖安装需使用相同的签名。请妥善保管本地调试密钥，不要将它提交到仓库或用于公开发行。
+默认构建使用本机生成的 `.local/debug.keystore`，仅供调试。运行 `./build.ps1 -Test -Unsigned` 可生成已对齐的 `build/EdiFlow-unsigned.apk`。未签名的构建产物不能直接安装，正式版请从 [Releases](https://github.com/SnowAmberX/EdiFlow/releases) 下载。
 
 ## 参与适配
 

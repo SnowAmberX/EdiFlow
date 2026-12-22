@@ -1,5 +1,5 @@
 name: 耳机型号适配请求
-description: 提交一款可在漫步者 App 中连接的耳机
+description: 为 OriginOS 控制中心申请适配一款可在漫步者 App 中连接的耳机
 title: "[适配] "
 body:
   - type: markdown
@@ -21,7 +21,7 @@ body:
   - type: input
     id: phone
     attributes:
-      label: 手机型号和 Android 系统版本
+      label: 手机型号和 OriginOS 版本
   - type: textarea
     id: capabilities
     attributes:
