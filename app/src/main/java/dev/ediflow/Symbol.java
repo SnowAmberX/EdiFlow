@@ -1,4 +1,4 @@
-package dev.originear;
+package dev.ediflow;
 
 import android.content.Context;
 import android.graphics.Canvas;

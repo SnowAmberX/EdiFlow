@@ -1,4 +1,4 @@
-package dev.originear;
+package dev.ediflow;
 
 import java.util.Arrays;
 
@@ -24,6 +24,16 @@ public final class A2dpRefreshTest {
         refresh.connected(FIRST);
         assert select(refresh, FIRST).allows(FIRST) : "A fresh connect permits a fresh snapshot";
 
+        refresh.disconnected(FIRST);
+        refresh.mediaOutputAdded(UNRELATED::equals);
+        assert select(refresh, FIRST).unique() == null : "An unrelated output cannot restore the target";
+        refresh.mediaOutputAdded(FIRST::equals);
+        assert select(refresh).unique() == null : "An audio output cannot establish the target";
+        assert select(refresh, FIRST).allows(FIRST) : "The profile snapshot still establishes the target";
+
+        refresh.disconnected(FIRST);
+        refresh.mediaOutputAdded(FIRST::equals);
+        assert select(refresh, FIRST).allows(FIRST) : "A matching output can clear a stale departure";
         refresh.disconnected(FIRST);
         assert select(refresh).unique() == null : "Observe the completed removal";
         assert select(refresh, FIRST).allows(FIRST) : "A later system snapshot permits reconnection";

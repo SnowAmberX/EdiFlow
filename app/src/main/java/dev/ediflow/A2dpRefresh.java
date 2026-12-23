@@ -1,4 +1,4 @@
-package dev.originear;
+package dev.ediflow;
 
 import java.util.HashSet;
 import java.util.List;
@@ -12,6 +12,10 @@ final class A2dpRefresh<T> {
 
     void connected(T device) {
         departing.remove(device);
+    }
+
+    void mediaOutputAdded(Predicate<T> matchesOutput) {
+        departing.removeIf(matchesOutput);
     }
 
     void disconnected(T device) {

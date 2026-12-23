@@ -1,4 +1,4 @@
-package dev.originear;
+package dev.ediflow;
 
 public final class SliderDropletTest {
     public static void main(String[] args) {

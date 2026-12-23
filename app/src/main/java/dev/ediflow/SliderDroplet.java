@@ -1,4 +1,4 @@
-package dev.originear;
+package dev.ediflow;
 
 /** Cross-section of the slider's two liquid surfaces, in view pixels. */
 final class SliderDroplet {

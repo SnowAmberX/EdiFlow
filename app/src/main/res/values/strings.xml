@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">EdiFlow</string>
+    <string name="tile_name" translatable="false">Ediflow</string>
+    <string name="tile_open_description">打开 %1$s 控制面板</string>
 </resources>

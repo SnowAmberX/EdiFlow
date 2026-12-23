@@ -1,4 +1,4 @@
-package dev.originear;
+package dev.ediflow;
 
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothA2dp;
@@ -12,6 +12,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Handler;
 import android.os.Looper;
+import java.util.List;
 import java.util.function.Consumer;
 
 /** Owns the foreground receiver, A2DP binding and control session for one visible panel. */
@@ -80,6 +81,15 @@ final class HeadsetLink {
         }
     }
 
+    BluetoothDevice selectedDevice() {
+        if (closed || binding == null || !binding.available) return null;
+        try {
+            return currentDevices().unique();
+        } catch (SecurityException ignored) {
+            return null;
+        }
+    }
+
     void refresh() {
         if (closed || (session != null && session.isBusy())) return;
         if (binding != null && binding.service != null && !binding.available) closeBinding();
@@ -92,6 +102,7 @@ final class HeadsetLink {
         if (state == BluetoothAdapter.STATE_ON) {
             bind();
         } else if (state == BluetoothAdapter.STATE_OFF || state == BluetoothAdapter.STATE_TURNING_OFF) {
+            TileBattery.clear();
             closeBinding();
             unavailable("请先打开蓝牙");
         }
@@ -130,6 +141,7 @@ final class HeadsetLink {
             }
         } else {
             profileRefresh.disconnected(device);
+            TileBattery.forget(device);
             if (device.equals(selected)) unavailable("尚未连接耳机");
         }
         updateAdapter();
@@ -212,7 +224,9 @@ final class HeadsetLink {
     }
 
     private HeadsetSelection<BluetoothDevice> currentDevices() {
-        return profileRefresh.select(binding.service.getConnectedDevices(),
+        List<BluetoothDevice> connected = binding.service.getConnectedDevices();
+        if (selected != null && !connected.contains(selected)) TileBattery.forget(selected);
+        return profileRefresh.select(connected,
                 this::bonded, BluetoothDevice::getName);
     }
 

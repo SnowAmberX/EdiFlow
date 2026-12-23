@@ -1,6 +1,6 @@
 # EdiFlow · 漫流
 
-**专为 OriginOS 控制中心设计的漫步者耳机快捷组件。** 把「耳机」放到手电筒、蓝牙这些快捷按钮旁边。下拉控制中心，点一下就能看电量、调降噪、切换环境声。
+**专为 OriginOS 控制中心设计的漫步者耳机快捷组件。** 把耳机按钮放到手电筒、蓝牙这些快捷按钮旁边。下拉控制中心，点一下就能看电量、调降噪、切换环境声。
 
 [**下载正式版 APK**](https://github.com/SnowAmberX/EdiFlow/releases/latest/download/EdiFlow.apk) · [发布说明与校验值](https://github.com/SnowAmberX/EdiFlow/releases/latest)
 
@@ -17,18 +17,29 @@
 | 耳机 | **EDIFIER FitBuds Turbo** |
 | 系统 | 仅支持 **OriginOS**，需底层 API 33 及以上且允许添加第三方快捷按钮 |
 | 真机验证 | iQOO 12 · OriginOS 7 |
-| 权限 | 仅请求「附近的设备」中的蓝牙连接权限，无需 Root、Shizuku、定位、悬浮窗或联网 |
+| 权限 | 需要「附近的设备」中的蓝牙连接权限。可自行确认系统耳机关联来尝试改善磁贴刷新，无需 Root、Shizuku、定位权限、悬浮窗或联网 |
 
 **希望支持另一款耳机？** 长期目标是逐步覆盖漫步者 App 能连接的耳机。各型号的指令与功能有差异，目前只对上表中的型号启用控制。欢迎[提交型号适配请求](https://github.com/SnowAmberX/EdiFlow/issues/new?template=device.yml)或[查看已有请求](https://github.com/SnowAmberX/EdiFlow/issues)。
 
-## 添加「耳机」按钮
+## 添加耳机按钮
 
 1. 下载并安装 [EdiFlow.apk](https://github.com/SnowAmberX/EdiFlow/releases/latest/download/EdiFlow.apk)。在系统蓝牙设置中配对耳机，确认已连接媒体音频。
 2. 从桌面打开 **漫流**，允许访问附近的设备，点面板底部的「添加到控制中心」并确认。
-3. 如果系统没有弹出确认窗口，下拉控制中心，点编辑按钮，在可用快捷按钮中找到「耳机」，拖到常用位置。
-4. 以后直接下拉控制中心，点「耳机」。从这里打开时会隐藏添加按钮。点面板外的空白处或按返回键即可收起。
+3. 如果系统没有弹出确认窗口，下拉控制中心，点编辑按钮，在可用快捷按钮中找到「Ediflow」（v0.2.0 为「耳机」），拖到常用位置。
+4. 以后直接下拉控制中心，点耳机图标。从这里打开时会隐藏添加按钮。点面板外的空白处或按返回键即可收起。
 
-> 漫流调试版与正式版签名不同。如果已安装调试版，请先卸载，再安装正式版、重新授权并添加按钮。后续正式版可直接覆盖更新。
+### 开发版的按钮和电量环
+
+连接一副受支持的耳机后，按钮亮起，默认显示「FitBuds Turbo」。如果你在系统蓝牙设置中改过名，按钮优先显示自定义名称。断开后按钮变灰，显示「Ediflow」，仍可点开面板。
+
+- 双耳都有读数时，圆环显示电量较低的一只。只有一只有读数时，显示这一只。充电盒电量只在面板显示。
+- 展开控制中心时，漫流优先复用同一副耳机最近 60 秒的读数。没有可用读数时，会短暂连接耳机，只查询电量，读完就释放。耳机控制通道可能与漫步者 App 短暂冲突。
+- 没读到有效电量时，只显示环形底轨。图标尺寸和颜色由 OriginOS 控制。
+- 如果先展开控制中心再连接耳机，OriginOS 可能冻结漫流，按钮仍显示上次的状态。可收起控制中心再下拉，让按钮重新读取连接状态。
+
+从桌面打开漫流，点「关联耳机」并在系统弹窗中确认。若 OriginOS 把磁贴的长按操作交给漫流偏好设置，也可以从该入口操作。系统关联仅针对已配对的 FitBuds Turbo。关联是可选功能，系统可能要求先开启定位服务。已关联时可取消；取消漫流的关联会停止连接观察，蓝牙配对仍由系统蓝牙设置管理。
+
+> 历史 0.2.0 使用 `dev.originear`。使用 `dev.ediflow` 的新版会作为独立应用安装，可以保留旧版。首次使用新版时，请重新授权并添加新版按钮。相同应用 ID 的调试版与正式版签名不同，无法相互覆盖安装。
 
 ## 面板里能调什么
 
@@ -69,10 +80,10 @@ Set-Location EdiFlow
 
 新型号先确认识别条件和只读状态，再逐项验证控制指令与回读。请勿仅通过放宽蓝牙名称匹配来启用其他型号。
 
-- [设备筛选](app/src/main/java/dev/originear/HeadsetSelection.java)和[连接管理](app/src/main/java/dev/originear/HeadsetLink.java)负责确定当前控制对象。
-- [FitBuds Turbo 协议](app/src/main/java/dev/originear/FitBudsProtocol.java)和[控制会话](app/src/main/java/dev/originear/BudsSession.java)负责报文编解码、查询与写后确认。
-- [快捷按钮](app/src/main/java/dev/originear/EarTile.java)和[面板](app/src/main/java/dev/originear/PanelView.java)负责入口和显示。
-- [本地测试](app/src/test/java/dev/originear)覆盖设备选择、连接状态刷新、蓝牙报文和液滴滑杆几何。具体机型的控制中心行为、耳机回包和设置变更仍需真机验证。
+- [设备筛选](app/src/main/java/dev/ediflow/HeadsetSelection.java)和[连接管理](app/src/main/java/dev/ediflow/HeadsetLink.java)负责确定当前控制对象。
+- [FitBuds Turbo 协议](app/src/main/java/dev/ediflow/FitBudsProtocol.java)和[控制会话](app/src/main/java/dev/ediflow/BudsSession.java)负责报文编解码、查询与写后确认。
+- [快捷按钮](app/src/main/java/dev/ediflow/EarTile.java)和[面板](app/src/main/java/dev/ediflow/PanelView.java)负责入口和显示。
+- [本地测试](app/src/test/java/dev/ediflow)覆盖设备选择、连接状态刷新、蓝牙报文和液滴滑杆几何。具体机型的控制中心行为、耳机回包和设置变更仍需真机验证。
 
 ## 参考与致谢
 

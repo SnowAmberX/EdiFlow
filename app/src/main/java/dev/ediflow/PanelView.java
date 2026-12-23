@@ -1,4 +1,4 @@
-package dev.originear;
+package dev.ediflow;
 
 import android.animation.ObjectAnimator;
 import android.content.Context;
@@ -31,11 +31,11 @@ final class PanelView extends FrameLayout {
     private static final int IDLE = 0x26FFFFFF;
     private final ScrollView glass;
     private final LinearLayout body;
-    private final View bottomDivider;
+    private final View bottomDivider, companionDivider;
     final FrameLayout refresh;
     private final Symbol refreshIcon;
     private final ObjectAnimator spin;
-    final TextView status, bluetooth, edifier, bottom, permissions;
+    final TextView status, bluetooth, edifier, bottom, permissions, companion;
     final Choice[] noise = new Choice[3];
     private final Battery left, right, chargingCase;
 
@@ -142,6 +142,14 @@ final class PanelView extends FrameLayout {
         inset(actions, 8, 0, 13);
         bottomDivider = divider();
         bottom = action("添加到控制中心", 55, false);
+        companionDivider = divider();
+        companion = action("关联耳机", 55, false);
+    }
+
+    void setCompanionVisible(boolean visible) {
+        int visibility = visible ? VISIBLE : GONE;
+        companionDivider.setVisibility(visibility);
+        companion.setVisibility(visibility);
     }
 
     void setAddTileVisible(boolean visible) {

@@ -19,17 +19,17 @@ function Invoke-BuildStep([string]$File, [string[]]$Arguments) {
 $java = Join-Path $jdkBin 'java.exe'
 $javac = Join-Path $jdkBin 'javac.exe'
 $src = 'app\src\main'
-$pkg = 'java\dev\originear'
+$pkg = 'java\dev\ediflow'
 $out = Join-Path $PSScriptRoot 'build'
 $work = Join-Path $PSScriptRoot ('.codex-tmp\build-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path "$work\classes","$work\gen","$work\dex",$out | Out-Null
 try {
     if ($Test) {
         $tests = @(Get-ChildItem -LiteralPath 'app\src\test' -Filter '*.java' -Recurse | ForEach-Object FullName)
-        Invoke-BuildStep $javac (@('--release','8','-encoding','UTF-8','-d',"$work\tests","$src\$pkg\FitBudsProtocol.java","$src\$pkg\HeadsetSelection.java","$src\$pkg\A2dpRefresh.java","$src\$pkg\SliderDroplet.java") + $tests)
+        Invoke-BuildStep $javac (@('--release','8','-encoding','UTF-8','-d',"$work\tests","$src\$pkg\FitBudsProtocol.java","$src\$pkg\HeadsetSelection.java","$src\$pkg\A2dpRefresh.java","$src\$pkg\SliderDroplet.java","$src\$pkg\TilePresentation.java","$src\$pkg\TileBatteryCache.java") + $tests)
         foreach ($testFile in $tests) {
             $className = [IO.Path]::GetFileNameWithoutExtension($testFile)
-            Invoke-BuildStep $java @('-ea','-cp',"$work\tests","dev.originear.$className")
+            Invoke-BuildStep $java @('-ea','-cp',"$work\tests","dev.ediflow.$className")
         }
     }
     $aapt = Join-Path $tools 'aapt2.exe'

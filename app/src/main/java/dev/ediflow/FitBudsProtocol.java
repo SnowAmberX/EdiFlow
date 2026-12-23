@@ -1,4 +1,4 @@
-package dev.originear;
+package dev.ediflow;
 
 final class FitBudsProtocol {
     static final int UNKNOWN_AMBIENT = -99;

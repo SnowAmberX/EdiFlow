@@ -1,4 +1,4 @@
-package dev.originear;
+package dev.ediflow;
 
 import android.app.Dialog;
 import android.content.Context;

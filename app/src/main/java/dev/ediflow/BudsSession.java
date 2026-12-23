@@ -1,4 +1,4 @@
-package dev.originear;
+package dev.ediflow;
 
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothDevice;
@@ -14,10 +14,10 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import dev.originear.FitBudsProtocol.Query;
-import dev.originear.FitBudsProtocol.Report;
+import dev.ediflow.FitBudsProtocol.Query;
+import dev.ediflow.FitBudsProtocol.Report;
 
-import static dev.originear.FitBudsProtocol.UNKNOWN_AMBIENT;
+import static dev.ediflow.FitBudsProtocol.UNKNOWN_AMBIENT;
 
 /** Controls the private FitBuds Turbo RFCOMM service on an already-paired device. */
 @SuppressLint("MissingPermission") // The Activity checks BLUETOOTH_CONNECT before starting.
@@ -25,6 +25,8 @@ public final class BudsSession {
     private static final UUID SERVICE = UUID.fromString("EDF00000-EDFE-DFED-FEDF-EDFEDFEDFEDF");
     private static final long CONNECT_TIMEOUT_MS = 10_000;
     private static final long QUERY_TIMEOUT_MS = 2_500;
+    private static final long BATTERY_CONNECT_TIMEOUT_MS = 1_800;
+    private static final long BATTERY_QUERY_TIMEOUT_MS = 1_200;
     private static final long QUERY_INTERVAL_MS = 125;
     private static final long WRITE_SETTLE_MS = 100;
     private static final Query[] QUERIES = Query.values();
@@ -65,6 +67,7 @@ public final class BudsSession {
 
     private final BluetoothDevice device;
     private final Listener listener;
+    private final boolean batteryOnly;
     private final Handler main = new Handler(Looper.getMainLooper());
     private Connection connection;
     private Request request;
@@ -77,6 +80,15 @@ public final class BudsSession {
     private String message = "";
 
     public BudsSession(BluetoothDevice device, Listener listener) {
+        this(device, listener, false);
+    }
+
+    static BudsSession batteryOnly(BluetoothDevice device, Listener listener) {
+        return new BudsSession(device, listener, true);
+    }
+
+    private BudsSession(BluetoothDevice device, Listener listener, boolean batteryOnly) {
+        this.batteryOnly = batteryOnly;
         this.device = device;
         this.listener = listener;
         Arrays.fill(touches, -1);
@@ -90,7 +102,8 @@ public final class BudsSession {
         connection = next;
         failed = false;
         message = "正在连接耳机";
-        scheduleDeadline(() -> disconnect(next, "连接超时，点此重试"), CONNECT_TIMEOUT_MS);
+        scheduleDeadline(() -> disconnect(next, "连接超时，点此重试"),
+                batteryOnly ? BATTERY_CONNECT_TIMEOUT_MS : CONNECT_TIMEOUT_MS);
         new Thread(() -> receive(next), "FitBuds reader").start();
         publish();
     }
@@ -147,7 +160,7 @@ public final class BudsSession {
     }
 
     private boolean idle() {
-        return connected && request == null;
+        return !batteryOnly && connected && request == null;
     }
 
     boolean isBusy() {
@@ -204,7 +217,8 @@ public final class BudsSession {
         }
         current.output = output;
         connected = true;
-        refresh();
+        if (batteryOnly) begin(Query.BATTERY.bit(), -1, UNKNOWN_AMBIENT, null);
+        else refresh();
     }
 
     private void onTransportLost(Connection current) {
@@ -230,7 +244,7 @@ public final class BudsSession {
                 invalidate(QUERIES[Integer.numberOfTrailingZeros(queries)], ambientTarget);
             }
             finish("设置未能确认，点此重试");
-        }, QUERY_TIMEOUT_MS);
+        }, batteryOnly ? BATTERY_QUERY_TIMEOUT_MS : QUERY_TIMEOUT_MS);
         current.writer.execute(() -> send(current, next, write));
         publish();
     }
@@ -273,6 +287,9 @@ public final class BudsSession {
         if (connection != current) {
             return;
         }
+        if (batteryOnly && (report.query != Query.BATTERY || issued == null || issued != request)) {
+            return;
+        }
         boolean loadingTouchReport = report.query.gestureId != 0
                 && request != null && request.queries == TOUCH_QUERIES;
         if (loadingTouchReport && issued != request) {
@@ -284,6 +301,7 @@ public final class BudsSession {
                 right = report.secondary;
                 caseLevel = report.caseLevel;
                 caseState = report.caseState;
+                if (!batteryOnly) TileBattery.remember(device, left, right);
                 break;
             case MODE:
                 mode = report.value;

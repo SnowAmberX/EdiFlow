@@ -1,4 +1,4 @@
-package dev.originear;
+package dev.ediflow;
 
 import android.animation.ValueAnimator;
 import android.content.Context;

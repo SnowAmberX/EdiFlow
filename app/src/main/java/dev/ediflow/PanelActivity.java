@@ -1,4 +1,4 @@
-package dev.originear;
+package dev.ediflow;
 
 import android.Manifest;
 import android.app.Activity;
@@ -24,6 +24,7 @@ public final class PanelActivity extends Activity implements HeadsetLink.Callbac
     private static final String CONNECT = Manifest.permission.BLUETOOTH_CONNECT;
     private static final int NEARBY = 7;
     private PanelView panel;
+    private CompanionSetup companion;
     private HeadsetLink link;
     private OptionsSheet sheet;
     private BudsSession.State current;
@@ -57,6 +58,8 @@ public final class PanelActivity extends Activity implements HeadsetLink.Callbac
         panel.quality.setOnClickListener(v -> options(OptionsSheet.Page.QUALITY));
         panel.touch.setOnClickListener(v -> options(OptionsSheet.Page.TOUCH));
         panel.bottom.setOnClickListener(v -> addTile());
+        companion = new CompanionSetup(this, panel.companion);
+        panel.companion.setOnClickListener(v -> companion.click(link == null ? null : link.selectedDevice()));
         setEntry(getIntent());
     }
 
@@ -80,9 +83,12 @@ public final class PanelActivity extends Activity implements HeadsetLink.Callbac
 
     private void setEntry(Intent intent) {
         String action = intent.getAction();
-        boolean fromTile = EarTile.OPEN_PANEL.equals(action)
-                || TileService.ACTION_QS_TILE_PREFERENCES.equals(action);
+        boolean preferences = TileService.ACTION_QS_TILE_PREFERENCES.equals(action);
+        boolean fromTile = EarTile.OPEN_PANEL.equals(action) || preferences;
+        boolean allowAssociation = Intent.ACTION_MAIN.equals(action) || preferences;
         panel.setAddTileVisible(!fromTile);
+        panel.setCompanionVisible(allowAssociation);
+        companion.enter(allowAssociation);
     }
 
     private void applyBlur(boolean enabled) {
@@ -98,6 +104,7 @@ public final class PanelActivity extends Activity implements HeadsetLink.Callbac
 
     @Override protected void onStart() {
         super.onStart();
+        TileBattery.panelOpened();
         visible = true;
         getWindowManager().addCrossWindowBlurEnabledListener(blurListener);
         connect();
@@ -106,12 +113,29 @@ public final class PanelActivity extends Activity implements HeadsetLink.Callbac
     @Override protected void onResume() {
         super.onResume();
         setTranslucent(true);
+        companion.resume();
+    }
+
+    @Override protected void onPause() {
+        companion.pause();
+        super.onPause();
+    }
+
+    @Override protected void onDestroy() {
+        companion.close();
+        super.onDestroy();
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request == CompanionSetup.APPROVAL) companion.result(result);
     }
 
     @Override protected void onStop() {
         visible = false;
         getWindowManager().removeCrossWindowBlurEnabledListener(blurListener);
         release();
+        TileBattery.panelClosed();
         super.onStop();
     }
 
@@ -199,12 +223,12 @@ public final class PanelActivity extends Activity implements HeadsetLink.Callbac
         StatusBarManager bar = getSystemService(StatusBarManager.class);
         if (bar == null) { showTileHelp(); return; }
         try {
-            bar.requestAddTileService(new ComponentName(this, EarTile.class), "耳机",
+            bar.requestAddTileService(new ComponentName(this, EarTile.class), getString(R.string.tile_name),
                     Icon.createWithResource(this, R.drawable.buds), getMainExecutor(), result -> {
                 if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED) {
-                    toast("已添加「耳机」按钮");
+                    toast("已添加「Ediflow」按钮");
                 } else if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) {
-                    toast("「耳机」按钮已在控制中心");
+                    toast("「Ediflow」按钮已在控制中心");
                 } else {
                     showTileHelp();
                 }
@@ -215,7 +239,7 @@ public final class PanelActivity extends Activity implements HeadsetLink.Callbac
     }
 
     private void showTileHelp() {
-        toast("下拉控制中心，点右上角编辑，找到「耳机」并添加");
+        toast("下拉控制中心，点右上角编辑，找到「Ediflow」并添加");
     }
 
     private void open(Intent intent) {

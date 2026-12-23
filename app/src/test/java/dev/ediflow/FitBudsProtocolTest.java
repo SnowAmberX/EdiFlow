@@ -1,10 +1,10 @@
-package dev.originear;
+package dev.ediflow;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import dev.originear.FitBudsProtocol.Query;
+import dev.ediflow.FitBudsProtocol.Query;
 
 public final class FitBudsProtocolTest {
     public static void main(String[] args) {
