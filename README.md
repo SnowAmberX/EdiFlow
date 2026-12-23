@@ -1,16 +1,35 @@
-<img align="right" src="docs/images/ediflow.png" alt="漫流应用图标" width="88" height="88">
+<p align="center">
+  <img src="docs/images/ediflow.png" alt="漫流应用图标" width="100" height="100">
+</p>
 
-# EdiFlow · 漫流
+<h1 align="center">EdiFlow · 漫流</h1>
 
-**专为 OriginOS 控制中心设计的漫步者耳机快捷组件。** 把耳机按钮放到手电筒、蓝牙这些快捷按钮旁边。下拉控制中心，点一下就能看电量、调降噪、切换环境声。
+<p align="center">
+  <a href="https://github.com/SnowAmberX/EdiFlow/releases/latest"><img src="https://img.shields.io/github/v/release/SnowAmberX/EdiFlow?style=flat-square&amp;label=latest&amp;color=007ec6" alt="最新发布版本"></a>
+  <a href="#支持范围"><img src="https://img.shields.io/badge/OriginOS-API%2033%2B-2ea44f?style=flat-square" alt="支持 OriginOS，要求 API 33 及以上"></a>
+  <a href="https://github.com/SnowAmberX/EdiFlow/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/SnowAmberX/EdiFlow/build.yml?branch=main&amp;style=flat-square&amp;label=build" alt="main 分支构建状态"></a>
+  <a href="https://github.com/SnowAmberX/EdiFlow/stargazers"><img src="https://img.shields.io/github/stars/SnowAmberX/EdiFlow?style=flat-square&amp;label=stars&amp;color=007ec6" alt="GitHub 星标数"></a>
+  <a href="https://github.com/SnowAmberX/EdiFlow/releases"><img src="https://img.shields.io/github/downloads/SnowAmberX/EdiFlow/total?style=flat-square&amp;color=007ec6" alt="所有 GitHub Release 附件的总下载次数"></a>
+</p>
 
-[**下载正式版 APK**](https://github.com/SnowAmberX/EdiFlow/releases/latest/download/EdiFlow.apk) · [发布说明与校验值](https://github.com/SnowAmberX/EdiFlow/releases/latest)
+<p align="center"><strong>为 OriginOS 控制中心设计的漫步者耳机快捷组件。</strong></p>
 
-![EdiFlow 使用示意图。左侧是 OriginOS 控制中心的耳机快捷按钮，右侧是 FitBuds Turbo 面板，显示左右耳及充电盒电量、降噪档位、音质、场景和操控设置。](docs/images/control-center.png)
+<p align="center">
+  <a href="https://github.com/SnowAmberX/EdiFlow/releases/latest/download/EdiFlow.apk">下载 APK</a> |
+  <a href="https://github.com/SnowAmberX/EdiFlow/releases/latest">发布说明</a>
+</p>
 
-*图中电量为示例值。快捷按钮的外观与排列由手机系统决定。*
+<p align="center">
+  <a href="docs/images/control-center.png"><img src="docs/images/control-center.png" alt="漫流开发版使用示意图，展示应用图标、带电量环的 FitBuds Turbo 横向磁贴和耳机设置面板" width="800"></a>
+</p>
 
-漫流只做控制中心里的快捷操作。桌面图标用来完成首次授权、添加按钮，也可以打开同一个面板。组件不替换系统蓝牙卡片，不提供桌面小部件。配对和连接由系统管理，编辑自定义均衡器等功能仍交给漫步者 App。
+<p align="center"><sub>开发版示意，图中电量为示例值，快捷按钮的实际外观与排列由系统决定。</sub></p>
+
+---
+
+把耳机按钮放到手电筒、蓝牙这些快捷按钮旁边。下拉控制中心，点一下就能看电量、调降噪、切换环境声。
+
+桌面图标用来完成首次授权、添加按钮，也可以打开同一个面板。组件不替换系统蓝牙卡片，不提供桌面小部件。配对和连接由系统管理，编辑自定义均衡器等功能仍交给漫步者 App。
 
 ## 支持范围
 
