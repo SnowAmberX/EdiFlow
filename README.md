@@ -1,3 +1,5 @@
+<img align="right" src="docs/images/ediflow.png" alt="漫流应用图标" width="88" height="88">
+
 # EdiFlow · 漫流
 
 **专为 OriginOS 控制中心设计的漫步者耳机快捷组件。** 把耳机按钮放到手电筒、蓝牙这些快捷按钮旁边。下拉控制中心，点一下就能看电量、调降噪、切换环境声。
