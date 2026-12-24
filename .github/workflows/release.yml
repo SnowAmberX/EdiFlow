@@ -1,0 +1,121 @@
+name: Release EdiFlow
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency: release-${{ github.ref }}
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+
+  release:
+    needs: build
+    runs-on: windows-2025
+    environment: release
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /app/src/main/AndroidManifest.xml
+            /docs/releases/
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: EdiFlow-unsigned
+          path: build
+
+      - name: Check tag, source and APK identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          [xml]$manifest = Get-Content -Raw app/src/main/AndroidManifest.xml
+          $version = $manifest.manifest.versionName
+          $code = $manifest.manifest.versionCode
+          if ($tag -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$' -or $tag -cne "v$version") {
+            throw 'Tag must match the manifest version.'
+          }
+          if (!(Test-Path -LiteralPath "docs/releases/$tag.md" -PathType Leaf)) {
+            throw 'Missing release notes.'
+          }
+          $compare = gh api "repos/$env:GITHUB_REPOSITORY/compare/$env:GITHUB_SHA...main" --jq '.status'
+          if ($LASTEXITCODE -or $compare -notin 'identical','ahead') {
+            throw 'Release commit must be on main.'
+          }
+          $sdk = $env:ANDROID_SDK_ROOT
+          if (!$sdk) { $sdk = $env:ANDROID_HOME }
+          $tools = Join-Path $sdk 'build-tools/36.0.0'
+          if (!(Test-Path "$tools/lib/apksigner.jar")) {
+            & "$sdk/cmdline-tools/latest/bin/sdkmanager.bat" "--sdk_root=$sdk" --install 'build-tools;36.0.0'
+            if ($LASTEXITCODE) { throw 'Cannot install Build Tools.' }
+          }
+          $info = & "$tools/aapt2.exe" dump badging build/EdiFlow-unsigned.apk
+          if ($LASTEXITCODE -or !$info[0].StartsWith("package: name='dev.ediflow' versionCode='$code' versionName='$version' ") -or
+              $info -match '^application-debuggable') {
+            throw 'Unexpected APK identity or debug flag.'
+          }
+          "SIGNER=$tools/lib/apksigner.jar" >> $env:GITHUB_ENV
+
+      - name: Sign on a clean runner
+        env:
+          KEYSTORE_BASE64: ${{ secrets.EDIFLOW_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.EDIFLOW_STORE_PASSWORD }}
+        run: |
+          if (!$env:KEYSTORE_BASE64 -or !$env:STORE_PASSWORD) { throw 'Missing release credentials.' }
+          $store = Join-Path $env:RUNNER_TEMP 'ediflow.p12'
+          try {
+            [IO.File]::WriteAllBytes($store, [Convert]::FromBase64String($env:KEYSTORE_BASE64))
+            Remove-Item Env:KEYSTORE_BASE64
+            & "$env:JAVA_HOME_17_X64/bin/java.exe" -jar $env:SIGNER sign --ks $store --ks-type PKCS12 --ks-pass env:STORE_PASSWORD --v4-signing-enabled false --out EdiFlow.apk build/EdiFlow-unsigned.apk
+            if ($LASTEXITCODE) { throw 'Signing failed.' }
+          } finally {
+            [IO.File]::Delete($store)
+          }
+
+      - name: Verify release certificate and prepare checksum
+        run: |
+          $expected = '0c3861d9c4410c0d7844f4491e5213fb1d9e749affd300e307e21e64809dd9fe'
+          $report = & "$env:JAVA_HOME_17_X64/bin/java.exe" -jar $env:SIGNER verify --print-certs EdiFlow.apk
+          if ($LASTEXITCODE) { throw 'APK verification failed.' }
+          $signers = @($report -cmatch '^Signer #\d+ certificate SHA-256 digest:')
+          if ($signers.Count -ne 1 -or $signers[0] -cne "Signer #1 certificate SHA-256 digest: $expected") {
+            throw 'Unexpected release signer.'
+          }
+          $hash = (Get-FileHash -Algorithm SHA256 EdiFlow.apk).Hash.ToLowerInvariant()
+          "$hash  EdiFlow.apk" | Set-Content EdiFlow.apk.sha256 -Encoding ascii
+          $repo = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY"
+          $notes = Get-Content -Raw -Encoding utf8 -LiteralPath "docs/releases/$env:GITHUB_REF_NAME.md"
+          @"
+          $($notes.Trim())
+
+          ### 构建与校验
+
+          [GitHub Actions 构建记录]($repo/actions/runs/$env:GITHUB_RUN_ID) · [源码]($repo/tree/$env:GITHUB_REF_NAME)
+
+          | 项目 | SHA-256 |
+          | --- | --- |
+          | EdiFlow.apk | ``$hash`` |
+          | 发行签名证书 | ``$expected`` |
+          "@ | Set-Content release.md -Encoding utf8NoBOM
+
+      - name: Publish verified APK and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $sha = gh api "repos/$env:GITHUB_REPOSITORY/commits/$tag" --jq .sha
+          if ($LASTEXITCODE -or $sha -ne $env:GITHUB_SHA) { throw 'Tag changed during release.' }
+          gh release create $tag EdiFlow.apk EdiFlow.apk.sha256 --repo $env:GITHUB_REPOSITORY --verify-tag --title "EdiFlow $tag" --notes-file release.md
+          if ($LASTEXITCODE) { throw 'Release creation failed.' }
