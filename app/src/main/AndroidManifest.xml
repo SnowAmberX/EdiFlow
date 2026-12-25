@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="dev.ediflow" android:versionCode="3" android:versionName="0.3.0">
+    package="dev.ediflow" android:versionCode="4" android:versionName="0.3.1">
     <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="36"/>
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
     <uses-permission android:name="android.permission.REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE"/>
@@ -27,7 +27,7 @@
                 <action android:name="android.companion.CompanionDeviceService"/>
             </intent-filter>
         </service>
-        <service android:name=".EarTile" android:label="@string/tile_name" android:icon="@drawable/buds"
+        <service android:name=".EarTile" android:label="@string/tile_name" android:icon="@drawable/tile_earbuds"
             android:exported="true" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE"/>

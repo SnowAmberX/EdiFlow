@@ -29,7 +29,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /app/src/main/AndroidManifest.xml
-            /docs/releases/
+            /CHANGELOG.md
+            /.github/scripts/Get-ReleaseNotes.ps1
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -47,13 +48,13 @@ jobs:
           if ($tag -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$' -or $tag -cne "v$version") {
             throw 'Tag must match the manifest version.'
           }
-          if (!(Test-Path -LiteralPath "docs/releases/$tag.md" -PathType Leaf)) {
-            throw 'Missing release notes.'
-          }
           $compare = gh api "repos/$env:GITHUB_REPOSITORY/compare/$env:GITHUB_SHA...main" --jq '.status'
           if ($LASTEXITCODE -or $compare -notin 'identical','ahead') {
             throw 'Release commit must be on main.'
           }
+          $changelog = Get-Content -Raw -Encoding utf8 -LiteralPath CHANGELOG.md
+          $notes = & ./.github/scripts/Get-ReleaseNotes.ps1 -Changelog ([string]$changelog) -Tag $tag
+          $notes | Set-Content -NoNewline -Encoding utf8NoBOM -LiteralPath "$env:RUNNER_TEMP/ediflow-release-notes.md"
           $sdk = $env:ANDROID_SDK_ROOT
           if (!$sdk) { $sdk = $env:ANDROID_HOME }
           $tools = Join-Path $sdk 'build-tools/36.0.0'
@@ -96,7 +97,7 @@ jobs:
           $hash = (Get-FileHash -Algorithm SHA256 EdiFlow.apk).Hash.ToLowerInvariant()
           "$hash  EdiFlow.apk" | Set-Content EdiFlow.apk.sha256 -Encoding ascii
           $repo = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY"
-          $notes = Get-Content -Raw -Encoding utf8 -LiteralPath "docs/releases/$env:GITHUB_REF_NAME.md"
+          $notes = Get-Content -Raw -Encoding utf8 -LiteralPath "$env:RUNNER_TEMP/ediflow-release-notes.md"
           @"
           $($notes.Trim())
 

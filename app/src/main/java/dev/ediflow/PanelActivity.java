@@ -224,7 +224,7 @@ public final class PanelActivity extends Activity implements HeadsetLink.Callbac
         if (bar == null) { showTileHelp(); return; }
         try {
             bar.requestAddTileService(new ComponentName(this, EarTile.class), getString(R.string.tile_name),
-                    Icon.createWithResource(this, R.drawable.buds), getMainExecutor(), result -> {
+                    Icon.createWithResource(this, R.drawable.tile_earbuds), getMainExecutor(), result -> {
                 if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED) {
                     toast("已添加「Ediflow」按钮");
                 } else if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) {
